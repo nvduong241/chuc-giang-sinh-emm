@@ -17,7 +17,9 @@ p{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0p
 <canvas id="c" aria-label="Cảnh lò sưởi Giáng sinh làm từ các chấm màu, được dựng dần bởi một quả cầu sáng"></canvas>
 <p>Chạm để chạy lại</p>
 <script>
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const loverImg = new Image();
+loverImg.src = 'ae.jpg';
 let W,HH,DPR;
 
 
@@ -235,7 +237,38 @@ function frame(now){
     let r=d[i]*1.35,gg=d[i+1]*1.35,b=d[i+2]*1.35;const m=Math.max(r,gg,b);if(m<22)continue;
     const L=Math.min(1,m/255);if(r>255)r=255;if(gg>255)gg=255;if(b>255)b=255;
     const w=cw*(.5+.46*L),h=ch*(.4+.42*L);ctx.fillStyle=colr(r|0,gg|0,b|0);ctx.fillRect(ox+x*cw+(cw-w)/2,oy+j*ch+(ch-h)/2,w,h)}
-  ctx.globalAlpha=1;requestAnimationFrame(frame)}
+    // Hiện khung ảnh người yêu sau giây thứ 13.5 (khi chữ Merry Christmas vừa vẽ xong)
+    if (t > 13.5 && loverImg.complete && loverImg.naturalWidth > 0) {
+        const pImg = Math.min(1, (t - 13.5) / 1.0); // Hiện mờ dần trong 1 giây
+        const r = Math.min(W, HH) * 0.14;         // Độ lớn khung ảnh tròn
+        const px = W * 0.5;                       // Nằm giữa theo chiều ngang
+        const py = HH * 0.30;                     // Vị trí phía trên lò sưởi
+
+        ctx.save();
+        ctx.globalAlpha = pImg * gl;
+
+        // Viền sáng vàng ấm quanh ảnh
+        ctx.shadowColor = '#ffd040';
+        ctx.shadowBlur = 22;
+        ctx.beginPath();
+        ctx.arc(px, py, r + 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffe9a0';
+        ctx.fill();
+
+        // Cắt ảnh thành hình tròn và vẽ rõ nét
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.clip();
+        const sRatio = Math.max((r * 2) / loverImg.naturalWidth, (r * 2) / loverImg.naturalHeight);
+        const iw = loverImg.naturalWidth * sRatio;
+        const ih = loverImg.naturalHeight * sRatio;
+        ctx.drawImage(loverImg, px - iw / 2, py - ih / 2, iw, ih);
+        ctx.restore();
+    }
+
+    ctx.globalAlpha = 1; requestAnimationFrame(frame)
+}
 requestAnimationFrame(frame);
 </script>
 </body>
